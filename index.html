@@ -57,6 +57,10 @@ nav.pn a.off{opacity:.35;pointer-events:none}
 body{overflow-x:hidden}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 32px;font-family:system-ui,sans-serif}
 </style>
+<script>
+window.__e=[];window.addEventListener('error',function(e){__e.push((e.message||'erro')+(e.lineno?' (linha '+e.lineno+')':''))});
+window.addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.hero,article'))return;var a=document.getElementById('app');if(!a)return;a.style.opacity=1;a.style.transform='none';a.className='';a.innerHTML='<div style="padding:24px;font-family:system-ui,sans-serif;color:#d35;line-height:1.5"><b>O site não carregou.</b><br>O arquivo index.html parece estar incompleto ou com erro. Envie o arquivo inteiro de novo (no GitHub, use “Upload files” em vez de copiar e colar).<br><small>'+(__e.join(' | ')||'sem detalhes')+'</small></div>'},600)});
+</script>
 </head>
 <body>
 <header><a href="#" id="home"></a><div class="hr"><button id="read" aria-label="Ouvir / Listen">🔊</button><button id="lang" aria-label="Language">🌐 EN</button><button id="theme" aria-label="Tema">🌓</button></div></header>
@@ -213,10 +217,4 @@ function home(){
   CHAPTERS.forEach(function(c){var a=el('a');a.href='#'+c.id;a.append(el('span','',c.title),el('small','',c.date||''));l.append(a)});
 }
 function reader(i){
-  var c=CHAPTERS[i];document.title=c.title+' — A loucura do mistério?';app.replaceChildren();
-  var t=el('div','tools'),x=el('button','exit','✕ Sair'),m=el('button','','A−'),p=el('button','','A+');
-  function set(d){fs=Math.min(26,Math.max(14,fs+d));root.style.setProperty('--fs',fs+'px');store('fs',String(fs))}
-  x.onclick=function(){location.hash=''};m.onclick=function(){set(-1)};p.onclick=function(){set(1)};t.append(x,m,p);
-  var a=el('article');a.append(el('h1','',c.title));c.body.forEach(function(x){a.append(el('p','',x))});
-  var n=el('nav','pn'),pr=el('a','',i>0?'← Anterior':'←'),ix=el('a','','Índice'),nx=el('a','',i<CHAPTERS.length-1?'Próximo →':'→');
-  if(i>0)pr.href='#'+CHAPTERS[i-1].id;else pr.className='
+  va
