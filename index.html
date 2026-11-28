@@ -26,6 +26,24 @@ h2{font-size:14px;font-family:system-ui,sans-serif;text-transform:uppercase;lett
 .list a:hover{border-color:var(--accent)}
 .list small{color:var(--muted);font-family:system-ui,sans-serif;white-space:nowrap}
 .tools{display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px}
+.hr{display:flex;gap:6px;flex:none}
+.hr button{padding:8px 10px}
+header a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px}
+.sc{transition:transform .4s ease,opacity .4s ease;opacity:0;transform:translate(var(--rx,0),var(--ry,0)) rotate(var(--rot,0deg)) scale(.9)}
+.rf{opacity:0;animation:rf .6s ease forwards}
+@keyframes rf{from{opacity:0;transform:translate(var(--rx,0),var(--ry,0)) rotate(var(--rot,0deg)) scale(.9)}to{opacity:1;transform:none}}
+
+.tools{flex-wrap:wrap}
+.now{background:color-mix(in srgb,var(--accent) 16%,transparent);border-radius:6px;box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 16%,transparent)}
+.fb{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);font-family:system-ui,sans-serif}
+.fb textarea,.fb input{display:block;width:100%;font:inherit;font-size:15px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.fbm{margin-top:10px;font-size:14px;color:var(--muted)}
+button,nav.pn a,.fbl{transition:transform .08s ease,box-shadow .08s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;box-shadow:0 4px 0 color-mix(in srgb,var(--text) 25%,var(--line)),0 7px 10px rgba(0,0,0,.18)}
+button:active,nav.pn a:active,.fbl:active{transform:translateY(4px);box-shadow:0 0 0 color-mix(in srgb,var(--text) 25%,var(--line)),0 1px 2px rgba(0,0,0,.25)}
+button:disabled{opacity:.6}
+nav.pn a.off{box-shadow:none;transform:none}
+.fbl{display:inline-block;font-size:15px;font-weight:700;background:var(--accent);color:#fff;border-radius:10px;padding:10px 16px;margin:4px 8px 4px 0;text-decoration:none;box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 55%,#000),0 7px 10px rgba(0,0,0,.2)}
+.fbl:active{box-shadow:0 0 0 color-mix(in srgb,var(--accent) 55%,#000),0 1px 2px rgba(0,0,0,.25)}
 .exit{margin-right:auto}
 article h1{font-size:28px;line-height:1.25;margin:16px 0 24px}
 article p{font-size:var(--fs);margin:0 0 1.1em}
@@ -35,15 +53,15 @@ nav.pn a.off{opacity:.35;pointer-events:none}
 #app{transition:transform .28s ease,opacity .28s ease}
 #app.leave{opacity:0;transform:translateX(calc(var(--d,1)*-48px))}
 #app.enter{opacity:0;transform:translateX(calc(var(--d,1)*48px));transition:none}
-@media (prefers-reduced-motion:reduce){#app{transition:none}}
+
 body{overflow-x:hidden}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 32px;font-family:system-ui,sans-serif}
 </style>
 </head>
 <body>
-<header><a href="#" id="home">A loucura do mistério?</a><button id="theme" aria-label="Alternar tema">Tema</button></header>
+<header><a href="#" id="home"></a><div class="hr"><button id="read" aria-label="Ouvir / Listen">🔊</button><button id="lang" aria-label="Language">🌐 EN</button><button id="theme" aria-label="Tema">🌓</button></div></header>
 <main id="app"></main>
-<footer>© Todos os direitos reservados · @Kaique Lucas 2026</footer>
+<footer id="ft"></footer>
 <script>
 /* ===== ADICIONE SEUS CAPÍTULOS AQUI ===== */
 var CHAPTERS = [
@@ -201,24 +219,4 @@ function reader(i){
   x.onclick=function(){location.hash=''};m.onclick=function(){set(-1)};p.onclick=function(){set(1)};t.append(x,m,p);
   var a=el('article');a.append(el('h1','',c.title));c.body.forEach(function(x){a.append(el('p','',x))});
   var n=el('nav','pn'),pr=el('a','',i>0?'← Anterior':'←'),ix=el('a','','Índice'),nx=el('a','',i<CHAPTERS.length-1?'Próximo →':'→');
-  if(i>0)pr.href='#'+CHAPTERS[i-1].id;else pr.className='off';
-  ix.href='#';
-  if(i<CHAPTERS.length-1)nx.href='#'+CHAPTERS[i+1].id;else nx.className='off';
-  n.append(pr,ix,nx);app.append(t,a,n);
-}
-var cur=null,tk=0;
-function route(){
-  var h=location.hash.slice(1),i=CHAPTERS.findIndex(function(c){return c.id===h});
-  function show(){i>=0?reader(i):home();window.scrollTo(0,0)}
-  if(cur===null||i===cur||matchMedia('(prefers-reduced-motion:reduce)').matches){cur=i;show();return}
-  var d=i>cur?1:-1,t=++tk;cur=i;
-  app.style.setProperty('--d',d);app.className='leave';
-  setTimeout(function(){
-    if(t!==tk)return;
-    show();app.className='enter';void app.offsetWidth;app.className='';
-  },240);
-}
-addEventListener('hashchange',route);route();
-</script>
-</body>
-</html>
+  if(i>0)pr.href='#'+CHAPTERS[i-1].id;else pr.className='
