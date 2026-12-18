@@ -58,17 +58,108 @@ body{overflow-x:hidden}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 32px;font-family:system-ui,sans-serif}
 </style>
 <script>
-window.__e=[];window.addEventListener('error',function(e){__e.push((e.message||'erro')+(e.lineno?' (linha '+e.lineno+')':''))});
-window.addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.hero,article'))return;var a=document.getElementById('app');if(!a)return;a.style.opacity=1;a.style.transform='none';a.className='';a.innerHTML='<div style="padding:24px;font-family:system-ui,sans-serif;color:#d35;line-height:1.5"><b>O site não carregou.</b><br>O arquivo index.html parece estar incompleto ou com erro. Envie o arquivo inteiro de novo (no GitHub, use “Upload files” em vez de copiar e colar).<br><small>'+(__e.join(' | ')||'sem detalhes')+'</small></div>'},600)});
+window.__e=[];window.addEventListener('error',function(e){var r=e.target&&e.target.src;__e.push(r?'não carregou '+r.split('/').pop():(e.message||'erro')+(e.lineno?' (linha '+e.lineno+')':''))},true);
+window.addEventListener('load',function(){setTimeout(function(){var ok=window.__ok||[],miss=['pt','en'].filter(function(x){return ok.indexOf(x)<0}).map(function(x){return 'capitulos-'+x+'.js'}),ready=!!document.querySelector('.hero,article');if(ready&&!miss.length)return;var a=document.getElementById('app');if(!a)return;a.style.opacity=1;a.style.transform='none';a.className='';a.innerHTML='<div style="padding:24px;font-family:system-ui,sans-serif;color:#d35;line-height:1.5"><b>O site não carregou direito.</b><br>'+(miss.length?'Faltam estes arquivos no GitHub: <b>'+miss.join(', ')+'</b>. Envie todos juntos, na mesma pasta do index.html.':'O arquivo index.html parece estar incompleto. Envie o arquivo inteiro de novo (use “Upload files”).')+'<br><small>'+(__e.join(' | ')||'sem detalhes')+'</small></div>'},600)});
 </script>
 </head>
 <body>
 <header><a href="#" id="home"></a><div class="hr"><button id="lang" aria-label="Language">🌐 EN</button><button id="theme" aria-label="Tema">🌓</button></div></header>
 <main id="app"></main>
 <footer id="ft"></footer>
+<script src="capitulos-pt.js"></script>
+<script src="capitulos-en.js"></script>
 <script>
-/* ===== ADICIONE SEUS CAPÍTULOS AQUI ===== */
-var CHAPTERS = [
+/* Os capítulos ficam nos arquivos capitulos-pt.js e capitulos-en.js */
+var CHAPTERS=window.CH||[];
+var app=document.getElementById('app'),root=document.documentElement;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+var th=store('theme');if(th)root.setAttribute('data-theme',th);
+var fs=parseInt(store('fs'))||18;root.style.setProperty('--fs',fs+'px');
+document.getElementById('theme').onclick=function(){
+  var dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme:dark)').matches);
+  var n=dark?'light':'dark';root.setAttribute('data-theme',n);store('theme',n)};
+function home(){
+  document.title='A loucura do mistério? — Light Novel';app.replaceChildren();
+  var h=el('section','hero');h.append(el('span','tag','Light Novel'),el('h1','','A loucura do mistério?'),el('p','','O garoto chamado Kevin e seus amigos enfrentam os problemas de Ginha e objetivos para impedir o fim do mundo.'));
+  var l=el('div','list');app.append(h,el('h2','','Capítulos'),l);
+  CHAPTERS.forEach(function(c){var a=el('a');a.href='#'+c.id;a.append(el('span','',c.title),el('small','',c.date||''));l.append(a)});
+}
+function reader(i){
+  var c=CHAPTERS[i];document.title=c.title+' — A loucura do mistério?';app.replaceChildren();
+  var t=el('div','tools'),x=el('button','exit','✕ Sair'),m=el('button','','A−'),p=el('button','','A+');
+  function set(d){fs=Math.min(26,Math.max(14,fs+d));root.style.setProperty('--fs',fs+'px');store('fs',String(fs))}
+  x.onclick=function(){location.hash=''};m.onclick=function(){set(-1)};p.onclick=function(){set(1)};t.append(x,m,p);
+  var a=el('article');a.append(el('h1','',c.title));c.body.forEach(function(x){a.append(el('p','',x))});
+  var n=el('nav','pn'),pr=el('a','',i>0?'← Anterior':'←'),ix=el('a','','Índice'),nx=el('a','',i<CHAPTERS.length-1?'Próximo →':'→');
+  if(i>0)pr.href='#'+CHAPTERS[i-1].id;else pr.className='off';
+  ix.href='#';
+  if(i<CHAPTERS.length-1)nx.href='#'+CHAPTERS[i+1].id;else nx.className='off';
+  n.append(pr,ix,nx);app.append(t,a,n);
+}
+var cur=null,tk=0;
+function route(){
+  var h=location.hash.slice(1),i=CHAPTERS.findIndex(function(c){return c.id===h});
+  function show(){i>=0?reader(i):home();window.scrollTo(0,0)}
+  if(cur===null||i===cur){cur=i;show();return}
+  var d=i>cur?1:-1,t=++tk;cur=i;
+  app.style.setProperty('--d',d);app.className='leave';
+  setTimeout(function(){
+    if(t!==tk)return;
+    show();app.className='enter';void app.offsetWidth;app.className='';
+  },240);
+}
+var LANG=store('lang')==='en'?'en':'pt',curEls=[];
+var UI={pt:{title:'A loucura do mistério?',tag:'Light Novel',desc:'O garoto chamado Kevin e seus amigos enfrentam os problemas de Ginha e objetivos para impedir o fim do mundo.',chap:'Capítulos',exit:'✕ Sair',prev:'← Anterior',next:'Próximo →',idx:'Índice',listen:'🔊 Ouvir',pause:'⏸ Pausar',ft:'© Todos os direitos reservados · @Kaique Lucas 2026',lang:'pt-BR',sw:'🌐 EN',fbT:'Deixe seu feedback',fbPh:'Escreva o que achou deste capítulo e o que gostaria que eu mudasse…',fbName:'Seu nome (opcional)',fbSend:'Enviar',fbOk:'Abrindo o app para enviar… 💜',fbErr:'Não foi possível enviar agora. Tente novamente mais tarde.',fbWa:'Enviar por WhatsApp',fbSms:'Enviar por SMS',fbEmpty:'Escreva uma mensagem primeiro.'},en:{title:'The Madness of Mystery?',tag:'Light Novel',desc:'The boy named Kevin and his friends face Ginha’s problems and goals to stop the end of the world.',chap:'Chapters',exit:'✕ Exit',prev:'← Previous',next:'Next →',idx:'Index',listen:'🔊 Listen',pause:'⏸ Pause',ft:'© All rights reserved · @Kaique Lucas 2026',lang:'en-US',sw:'🌐 PT',fbT:'Leave your feedback',fbPh:'Write what you thought of this chapter and what you’d like me to change…',fbName:'Your name (optional)',fbSend:'Send',fbOk:'Opening the app to send… 💜',fbErr:'Could not send right now. Please try again later.',fbWa:'Send via WhatsApp',fbSms:'Send via SMS',fbEmpty:'Please write a message first.'}};
+var EN=window.EN||{};
+function sendFb(msg,name,ch){return new Promise(function(res){var done=false,t=setTimeout(function(){if(!done){done=true;res(false)}},10000);
+  (async function(){try{if(!window.claude||!claude.use)throw 0;var db=await claude.use('db'),us=await claude.use('user');if(!db||!us)throw 0;var uid=await us.id(),ref=db.doc('feedback/'+uid),k='m'+Date.now(),o={};o[k]={msg:msg,name:name,chapter:ch,lang:LANG,at:new Date().toISOString()};try{await ref.update(o)}catch(e1){await ref.set(o)}if(!done){done=true;clearTimeout(t);res(true)}}catch(e){if(!done){done=true;clearTimeout(t);res(false)}}})()})}
+function fbBox(c){var w=el('section','fb'),ta=el('textarea'),nm=el('input'),b=el('button','',U().fbSend),m=el('div','fbm');
+  ta.placeholder=U().fbPh;ta.rows=4;ta.maxLength=1000;nm.placeholder=U().fbName;nm.maxLength=40;
+  b.onclick=function(){var v=ta.value.trim();if(!v)return;b.disabled=true;sendFb(v,nm.value.trim(),c.id).then(function(ok){m.textContent=ok?U().fbOk:U().fbErr;if(ok)ta.value='';b.disabled=false})};
+  w.append(el('h2','',U().fbT),ta,nm,b,m);return w}
+var PH='5521990684155';
+function fbBox2(c){var w=el('section','fb'),ta=el('textarea'),nm=el('input'),m=el('div','fbm'),wa=el('a','fbl',U().fbWa),sm=el('a','fbl',U().fbSms);
+  ta.placeholder=U().fbPh;ta.rows=4;ta.maxLength=1000;nm.placeholder=U().fbName;nm.maxLength=40;
+  function txt(){return '📖 '+U().title+' — '+ttl(c)+'\n'+(nm.value.trim()?nm.value.trim()+':\n':'')+ta.value.trim()}
+  function upd(){var t=encodeURIComponent(txt());wa.href='https://wa.me/'+PH+'?text='+t;sm.href='sms:+'+PH+'?&body='+t}
+  wa.target='_blank';wa.rel='noopener';
+  [wa,sm].forEach(function(a){a.onclick=function(e){if(!ta.value.trim()){e.preventDefault();m.textContent=U().fbEmpty;return}upd();sendFb(ta.value.trim(),nm.value.trim(),c.id);m.textContent=U().fbOk}});
+  ta.oninput=nm.oninput=upd;upd();
+  w.append(el('h2','',U().fbT),ta,nm,wa,sm,m);return w}
+function U(){return UI[LANG]}
+function ttl(c){return LANG==='en'&&EN[c.id]?EN[c.id].t:c.title}
+function bdy(c){return LANG==='en'&&EN[c.id]?EN[c.id].b:c.body}
+function dt(c){if(LANG!=='en'||!c.date)return c.date||'';var p=c.date.split('/'),m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1];return m+' '+(+p[0])+', '+p[2]}
+function applyLang(){document.documentElement.lang=LANG==='en'?'en':'pt-BR';document.getElementById('home').textContent=U().title;document.getElementById('ft').textContent=U().ft;document.getElementById('lang').textContent=U().sw}
+function home(){curEls=[];document.title=U().title+' — Light Novel';app.replaceChildren();
+  var h=el('section','hero');h.append(el('span','tag',U().tag),el('h1','',U().title),el('p','',U().desc));
+  var l=el('div','list');app.append(h,el('h2','',U().chap),l);
+  CHAPTERS.forEach(function(c){var a=el('a');a.href='#'+c.id;a.append(el('span','',ttl(c)),el('small','',dt(c)));l.append(a)})}
+function reader(i){
+  var c=CHAPTERS[i];document.title=ttl(c)+' — '+U().title;app.replaceChildren();
+  var t=el('div','tools'),x=el('button','exit',U().exit),m=el('button','','A−'),p=el('button','','A+');
+  function set(d){fs=Math.min(26,Math.max(14,fs+d));root.style.setProperty('--fs',fs+'px');store('fs',String(fs))}
+  x.onclick=function(){location.hash=''};m.onclick=function(){set(-1)};p.onclick=function(){set(1)};
+
+  t.append(x,m,p);
+  var a=el('article'),h=el('h1','',ttl(c));a.append(h);curEls=[h];
+  bdy(c).forEach(function(s){var q=el('p','',s);curEls.push(q);a.append(q)});
+  var n=el('nav','pn'),pr=el('a','',i>0?U().prev:'←'),ix=el('a','',U().idx),nx=el('a','',i<CHAPTERS.length-1?U().next:'→');
+  if(i>0)pr.href='#'+CHAPTERS[i-1].id;else pr.className='off';
+  ix.href='#';
+  if(i<CHAPTERS.length-1)nx.href='#'+CHAPTERS[i+1].id;else nx.className='off';
+  n.append(pr,ix,nx);app.append(t,a,n,fbBox2(c))}
+var busyL=false;
+function rnd(l){l.forEach(function(e){e.style.setProperty('--rx',(Math.random()*90-45)+'px');e.style.setProperty('--ry',(Math.random()*70-35)+'px');e.style.setProperty('--rot',(Math.random()*16-8)+'deg')})}
+document.getElementById('lang').onclick=function(){if(busyL)return;busyL=true;var els=app.querySelectorAll('.hero > *, .list a, article > *');rnd(els);els.forEach(function(e){e.classList.add('sc')});setTimeout(function(){LANG=LANG==='en'?'pt':'en';store('lang',LANG);applyLang();var h=location.hash.slice(1),i=CHAPTERS.findIndex(function(c){return c.id===h});i>=0?reader(i):home();var ne=app.querySelectorAll('.hero > *, .list a, article > *');rnd(ne);ne.forEach(function(e,k){e.style.animationDelay=Math.min(k*80,1400)+'ms';e.classList.add('rf')});setTimeout(function(){busyL=false},700+Math.min(ne.length*80,1400))},420)};
+applyLang();
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
+/* Capítulos em português — edite aqui para adicionar capítulos */
+window.CH=[
   {id:"prologo", title:"Passado de Kevin — outro lado do mistério?", date:"24/11/2026",
    body:[
     `Desde o nascimento de Kevin,a mãe dele o odiava porque não queria ter filhos,um certo tempo depois o pai de Kevin o abandona-os`,
@@ -213,4 +304,240 @@ var CHAPTERS = [
     `De repente Kevin volta para a torre.`,
     `[Ana]-O que houve?`,
     `[Kevin]-Uma estátua me matou e eu vim para cá.`,
-    `Kevin vasculha mais o portal e encontra o nom
+    `Kevin vasculha mais o portal e encontra o nome da estátua,que se chama GOV,Kevin acha esse nome feio,e ele entra no portal para batalhar contra Gov,ele se prepara para batalha,ele pisa no botão e prepara a luta`,
+    `GOV avança em cima de Kevin,ele desvia e ataca com Hagi,GOV sente dor e volta para atacar Kevin.`,
+    `Kevin ataca GOV novamente,mas GOV solta uma rajada de fogo encima de Kevin,ele se defender mas o Hagi começa a derreter,Kevin se joga pro lado com Hagi e ataca GOV,mas não sente nada,ele entende que tem que atacar a parte sensível de GOV,quando ele pensa o que vai fazer GOV avança encima dele novamente e agarra-o e mata-o novamente.`,
+    `Kevin volta novamente para a torre mas não ver Ana,ele volta para o restante do grupo e ver humanos formados com magia batalhando contra o grupo,o grupo está com dificuldade para derrotar os humanos formados,pos eles são muito fortes,Camile logo cai,quase morrendo,Kevin correu em direção dela para curar e consegue,eles conseguem matar os humanos formados por Ginha`,
+    `[Frank]-Vamos nos preparar para quando vierem mais desses.Assim,estaremos preparados`,
+    `Eles treinam para se preparar quando vir os humanos formados...`
+   ]},
+  {id:"cap-8", title:"Capítulo 8 — Preguiça", date:"18/12/2026",
+   body:[
+    `Todos do grupo treinam menos Kevin dizendo`,
+    `[Kevin]-Não preciso de treinamento,sou forte o suficiente-Fala com deboche e foi dormir.Kevin dormindo ouve gritos e acorda para verificar até ver seus amigos mortos,até Ana,ele fica assustado e vai em direção ao corpo dela e ver que estar morto e chora agarrado ao corpo.`,
+    `[Kevin]-Nãaaaaaooo!Por quê me abandonas Ana?-Fala isso chorando e gritando até ver um vulto que passa no seu lado e já se prepara para luta,quando é atingido na perna,fazendo o cair.`,
+    `[???]-Agora é a sua hora.`,
+    `Alguém diz isso e corta a cabeça de Kevin,matando-o.`,
+    `Ele vai para um lugar todo preto,ele anda mais um pouco nesse lugar até achar uma luz no formato de uma mulher.`,
+    `[???]-Vamos tentar novamente.`,
+    `Após Kevin ouvir isso ele ver a luz se aproximando e cobrindo ele e volta no tempo na torre no instante que Frank diz que é para o grupo treinar,Kevin ver Ana e abraça ela chorando,mas Ana não entende nada e pergunta`,
+    `[Ana]-O que foi?`,
+    `Mas Kevin não responde,e Ana abraça também dizendo`,
+    `[Ana]-Está tudo bem.`,
+    `E logo em seguida todos do grupo vão treinar,até Kevin...`
+   ]},
+  {id:"cap-9", title:"Capítulo 9 — A hora", date:"18/12/2026",
+   body:[
+    `Kevin treinando,aprende novas habilidades com o Hagi,quando ouve passos chegando perto do grupo`,
+    `[Kevin]-O gente!Eles estão vindo!`,
+    `Todos ouvem e já se preparam,um vulto passa e corta o braço de Kevin,mas o braço se regenera,Kevin testa sua nova habilidade que cria uma corda e lança na direção no vulto e arremesa na parede matando-o,logo em seguida é lançado uma magia em direção do grupo,mas Frank rebate e mata mais deles,mais um vulto passa e corta a perna de Kevin,fazendo-o cair,mas se regenera e lança mais um poder novo,que cria mãos atrás de Kevin que pega o vulto e arremesa ele no grupo deles,que matam todos.`,
+    `O grupo fica cansado e feridos após a luta e todos foram descansar,Ana antes diz pra Kevin`,
+    `[Ana]-Caraca Kevin!Seu poder é absurdo!`,
+    `[Kevin]-Valeu Ana!`,
+    `[Ana]-Ja se prepara para enfrentar GOV,aliás,qual nome dos novos poderes?`,
+    `[Kevin]-Ainda vou dar o nome,mas vou me preparar primeiro.`
+   ]},
+  {id:"cap-10", title:"Capítulo 10 — Amor e Luta", date:"18/12/2026",
+   body:[
+    `Kevin termina de se preparar para lutar contra GOV,ele chama Ana para ir junto dele,e os dois vão junto.Eles chegam nos portais,quando Kevin ia para o portal,Ana puxa sua camisa para contar algo.`,
+    `[Ana]-Kevin,eu sei que você quer ir logo para batalha,mas eu preciso te contar,eu gosto de você,desde que você me salvou quando eu estava no fundo do poço,você me levou para casa no colo,você me ajudava na escola,quando os valentões viam me perturbar,você me ajudava,mesmo sabendo que era perigoso mesmo assim ajudava,eu gosto do seu cabelo,mesmo muita gente achando feio,do seu rosto,quando você está com medo,da para perceber,porque parece uma criança indefesa,quando você está lutando me admira e impressiona,e se eu pudesse contar tudo de bom em você,eu demoraria uma eternidade!eu contei as melhores,então,você aceita namorar comigo?se casar,ter dois filhos lindos.`,
+    `[Kevin]-Eu aceito.`,
+    `Após a declaração de Ana,Kevin vai para luta sem medo,pós estava com medo de morrer de novo.`,
+    `[Ana]-Vai meu príncipe!`,
+    `Kevin entra no portal já preparado.`,
+    `Gov aparece para luta lançando um raio de fogo em cima de Kevin,mas desvia e lança a corda,mas não de Hagi,e sim de fogo que corta o braço e queima GOV,ele vai em direção de Kevin,mas ele desvia novamente e usa os braços do Hagi para arrancar o braço e a perna de GOV,fazendo só o voar,ele volta e vai em cima de Kevin novamente,porém Kevin vira uma poça de gosma passando de baixa de GOV enganando-o,Kevin controlando o Hagi agarra GOV e prende ele,Kevin volta e diz:`,
+    `[Kevin]-Agora chegou a sua vez.`,
+    `E decapita GOV.`
+   ]},
+  {id:"cap-11", title:"Capítulo 11 — Terror", date:"18/12/2026",
+   body:[
+    `Após Kevin derrotar GOV,ele sai do campo de batalha e volta para torre`,
+    `[Ana]-Conseguiu?`,
+    `[Kevin]-Consegui!`,
+    `Ana se alegra e o portal fecha,e diz para treinar para o outro portal,e Kevin vai treinar.`,
+    `No treino,Kevin fica remoendo o acontecimento com Emily,se chamando de inútil e fica estressado com ele mesmo,após o treino,ele vai acompanhado de Ana para o próximo portal,quando entra,ver que o campo de batalha é um show,onde o participante era ele,quando vem um palhaço que se chama FUN,tudo era diversão nesse lugar,FUN pega Kevin pela perna e diz`,
+    `[FUN]-HoHoHo!Olha o que temos aqui!Esse humano tão frágil e fraco!Vai ser minha cobaia favorita`,
+    `Depois de dizer isso,Kevin volta para a Torre?`,
+    `Kevin não ver Ana,ele anda na torre e ver o grupo chorando ao ver a morte de Emily pela mordida,Kevin fica em dúvida por que não tinha passado os dias contados,e todos culpam Kevin por sua arrogância.`,
+    `[Grupo]-Foi sua culpa ela ter morrido!Você não merece nada de nós!Saia daqui!`,/* Chapters in English */
+window.EN={
+'prologo':{t:'Kevin’s Past — the Other Side of the Mystery?',b:[
+`From the moment Kevin was born, his mother hated him because she never wanted children. Some time later, his father abandoned them.`,
+`-I’m leaving this house. I don’t want kids, you bitch, said Kevin’s father.`,
+`-Don’t go. I don’t want to take care of this brat alone-, said Kevin’s mother, before Kevin’s father cut her off by closing the door.`,
+`A day later, Kevin’s mother put him up for adoption. Kevin spent 3 years in the orphanage, alone, because no child wanted to be his friend.`,
+`Dave, the kid who bullied him every day, came to bother him once again.`,
+`-Hey, why are you in that corner all alone? Ohhh, because you have no friends! HAH-.`,
+`Kevin cut off Dave’s taunt with a punch to the face. The caretaker, whose name was Mary, who looked after the children, saw Kevin punch Dave, grabbed his right hand and took him to a one-day punishment.`,
+`After the punishment, Kevin saw all the children suddenly rushing toward him, shouting:`,
+`-Alone! Alone!`,
+`When the children jumped on top of Kevin, he defended himself until he took a kick to the back and fell to the ground, held down, watching Dave approach and say:`,
+`-Huh? Where’s the Kevin who punched me?`,
+`After saying that, Dave kicked Kevin’s legs, repeating the same sentence over and over while kicking him.`,
+`Held down by the children, Kevin tried to shout for Mary, but Dave covered his mouth so he couldn’t scream and pinched his nose so he couldn’t breathe, making him pass out. Mary, however, saw that Kevin wasn’t awake and shouted:`,
+`-Kevin!`,
+`But Dave answered:`,
+`-He’s sleeping!`,
+`And Mary believed it, since it was almost bedtime.`,
+`Kevin woke up in the middle of the night and saw that it was bedtime, because all the children were asleep.`,
+`Full of rage, he went toward Dave and, seeing that he was also asleep, strangled Dave to death, then went back to sleep.`,
+`When he woke up, he saw all the children and Mary in despair over Dave’s death.`,
+`Nobody knew who killed him. A year later, a woman named Jane adopted Kevin, took him home and took care of him.`,
+`-What a lovely boy! What’s your name? said Jane to Kevin.`,
+`-Kevin.`,
+`-What a lovely name!`,
+`And it went on like that until the black goo arrived.`]},
+'cap-1':{t:'Chapter 1 — The Beginning of Pain (Arc 1 · Vol. 1)',b:[
+`It all begins with the protagonist, named Kevin, in his normal routine, when he felt the very strong presence of a being that he didn’t know what it was, where it was, or even who it was. He rushed off to warn about the presence when suddenly`,
+`#BOOM#. Kevin is thrown against the wall and sees something rising at the edge of the forest, in the city where he lives. Suddenly a black goo starts swallowing the trees, coming from Kevin’s direction. He ran together with the people until he saw a little hole and went in, hiding, watching people being devoured by the goo. As he went deeper, he saw a crystal with a very strong light, almost blinding Kevin.`,
+`The light was losing its color the closer he got. The crystal was a ball that kept something inside but was closed; in an instant it opened, and inside was a goo in the shape of a cube.`,
+`Kevin says:`,
+`-What is this white goo?`,
+`This goo was different from the one Kevin had seen; this one is white and the other one black.`,
+`When Kevin went to take a closer look, the goo jumped onto Kevin’s face and, in that moment, merged with his body.`,
+`Kevin noticed the difference right away: he was stronger, quicker, and had better vision than an eagle’s, and the goo was on his right arm, able to create anything he thought of on the arm.`,
+`He created a sword that cut through the entire cave and a bit of the street too. Kevin saw the damage the black goo had done, full of human bodies, heads, arms, legs...`]},
+'cap-2':{t:'Chapter 2 — The Middle of Growing Up (Arc 2)',b:[
+`After seeing the bodies killed by the black goo, Kevin vomits from disgust, then goes to the school to see if anyone is alive.`,
+`Kevin finds a girl, crying and frightened, looking at the bodies of her childhood friends. Seeing that, Kevin calms her, saying:`,
+`-It’s okay.`,
+`The girl calms down and thanks Kevin.`,
+`-What’s your name, pretty girl? asks Kevin.`,
+`She laughs and says`,
+`-My name is Ana.`,
+`-And yours?`,
+`-Mine is Kevin, nice to meet you. Now I have to take you somewhere safe before it’s too late.`,
+`After saying that, Kevin picks Ana up and carries her, swinging between the almost destroyed buildings.`,
+`After taking her to some random house, he leaves her, saying:`,
+`-Take care!`,
+`Arriving at Jane’s house, he was shocked to see Jane all hurt and missing her right arm. Kevin ran toward Jane when suddenly the goo went to where Jane’s right arm should be and created another arm.`,
+`Jane is surprised to see her right arm restored and thanks Kevin for the miracle. Kevin says:`,
+`-But I didn’t do that, it was by accident.`,
+`But Jane doesn’t mind and keeps thanking him.`,
+`Kevin names this white goo Hagi, but he doesn’t know the goo’s real name.`,
+`Kevin asks Jane what happened to leave her so hurt.`,
+`-I was eating my food when I felt a very strong presence, but I thought it was just in my head. Then there was this explosion, and a black goo came out of a ball that fell from the sky, tearing through the clouds. I don’t know what happened for the black goo to come out of the ball, but when it came out, it quickly swallowed the trees and came toward me, asking “where is Kevin?”`,
+`And I said you were in the city, and the goo didn’t believe me and tore off my right arm.`,
+`And it asked again, and I answered the same thing, and the goo threw me to the ground and left, and that was it.`,
+`Kevin asks if she knows where the black goo went, but she answers that she doesn’t know.`]},
+'cap-3':{t:'Chapter 3 — The Search (Arc 2)',b:[
+`After Kevin named the white goo HAGI, he goes to look for where the black goo went, but he didn’t go alone; he went house to house looking for companions for the journey.`,
+`Kevin found 4 participants: Frank, July, Camile and Emily. They all agreed to join for revenge. Kevin thought of Ana; he doesn’t want her to be alone. Kevin finds Ana and asks if she wants to join his group. Ana accepts, but with one condition: money.`,
+`Now there are 5 members in the group. They go in search of the black goo, which Kevin named Ginha. As they continue the search, they all feel the ground shake; the ground is replaced by sand, towers, cities and villages appear, and suddenly a wave of sand covers them, making them faint. -ARC 2`]},
+'cap-4':{t:'Chapter 4 — Trouble (Arc 3)',b:[
+`Kevin wakes up and sees all the members covered in sand, in their noses and mouths. He wakes them one by one. Frank asks what happened, and Kevin tells him about the sand wave, the towers, cities and villages. July asks how it happened, but Kevin answers that he doesn’t know.`,
+`-Look, everyone! A city up ahead, let’s see if there’s a shelter, said Ana.`,
+`Kevin’s group goes to the city to look for shelter. When they arrive, Kevin asks a resident if there is a shelter. Kevin noticed something different: some of the residents are not human, they’re half wolf.`,
+`-We do! It’s 400 meters toward Negi, said the resident.`,
+`-What is Negi? asks Kevin.`,
+`-East.`,
+`-Thanks for the directions!`,
+`Kevin is surprised to see that the cardinal points are different, but follows the resident’s directions. They arrive at the shelter, drop off their equipment, and go ask another resident if there is a place that buys defense equipment and where it is. They find another resident, ask, and he tells them where it is, and they follow the directions.`,
+`They find the defense equipment shop and buy with what they have. As they are heading back to the shelter, something releases pieces of the black goo called Ginha, flying through the air and falling on parts of the city. One piece falls in front of them and Emily wanted to touch it, but Kevin quickly pulled her hand away.`,
+`-It’s dangerous! This killed your family and ours.`,
+`After Kevin said that, he saw something taking human form and coming out of the piece of goo. Kevin kills it before it gets out, but the goo that was killed reproduced and produced more human shapes.`,
+`-DEFENSE! said Kevin.`,
+`They all kill the goo and put down some leaves so it doesn’t produce human shapes around there. They go back to the city and find the city sign that they hadn’t seen: the city is called Mesnek. When they entered the city, they saw many people infected with the goo, and some were holding out for a while.`,
+`-I’m going south with Emily to encourage her, and you stay here in the north helping, said Kevin.`,
+`-But don’t you think that’s too dangerous? asks Ana.`,
+`-No way! I’m strong and I’ll protect her, said Kevin.`,
+`Arriving in the south of the city, Emily and Kevin protect the residents of the south. Suddenly a puddle falls close to Emily; the goo formed quickly, but Kevin makes a shield out of Hagi around them. But Kevin pays full attention to the front of the shield and doesn’t pay attention to the back. Something breaks a bit of the shield, grabs Emily’s left arm and bites.`,
+`-KEVIN! I felt a bite on my arm and it hurts a lot! said Emily, screaming.`,
+`After hearing Emily, Kevin drops the shield, picks her up and leaps out of the shield, reaching the north.`]},
+'cap-5':{t:'Chapter 5 — Emily (Arc 3)',b:[
+`When Kevin arrives in the north with Emily, he sees that the group had already defeated the humans formed by the goo.`,
+`-Emily was bitten by one of those creatures that got through my shield!`,
+`Everyone blames Kevin for being too proud. Kevin apologizes.`,
+`-The bite causes a coma in 30 minutes, and she stays in a coma for up to 10 days. After those days the person dies, unless you find the cure for the bite, said a resident.`,
+`-And where do we find this cure for the bite?`,
+`-At the Tower of Truth, which tells every truth.`,
+`-And where is this Tower of Truth?`,
+`-It’s 11 km from coicsh.`,
+`Kevin says`,
+`-What is coicsh?`,
+`-North. Take this paper to learn the cardinal points. The resident gives him the paper with the cardinal points of that city.`,
+`-Thanks! But what do we use to get there?`,
+`-By horse, but be careful, it’s dangerous there. None of my ancestors ever reached the tower; they died to the monsters.`,
+`-Okay!`,
+`Kevin and his group look for the horse shop to find the cure for Emily’s coma. They find the shop and buy 2 horses for the trip.`,
+`-I’ll go with Ana, her holding Emily, and the rest go on the other one!`,
+`Everyone agrees, but Ana says they need to prepare to go to the tower. They spent 3 days preparing...`]},
+'cap-6':{t:'Chapter 6 — The Tower (Arc 4 · Vol. 2)',b:[
+`After the group spent 3 days preparing to go to the Tower of Truth, each one put on a different outfit, even Kevin and Ana.`,
+`-What a lovely outfit, Ana!`,
+`She laughs and says`,
+`-You too!`,
+`-Stop flirting and let’s go to the tower already, said Frank and Camile.`,
+`-We have to wait for July! say Kevin and Ana.`,
+`July suddenly appears`,
+`-Why are you all mentioning my name?`,
+`-And so we can go to the tower already.`,
+`The group mounts the horses.`,
+`-Are you ready?! said Kevin to the group.`,
+`-Yes!!`,
+`Kevin takes a deep breath and rides the horse toward the tower.`,
+`Arriving at the tower, they find monsters, and Hagi starts to act, granting bows with arrows to the group. July shoots arrows at the monsters when a monster shoots a fireball at July’s left hand. She cries out in pain, the bow had fallen, but it turns back into goo and goes to July’s arm and rebuilds it, just like what happened with Jane.`,
+`July is surprised to see Hagi’s power; Hagi becomes a bow and arrows, and she keeps shooting and defeats the monsters...`]},
+'cap-7':{t:'Chapter 7 — The Arrival',b:[
+`The group finishes defeating the monsters and arrives at the tower with Emily. When they enter, they look for a place to put Emily in her coma. They lay her on a wooden board on the floor. They are amazed by the beauty of the tower; even covered in fungus, it is beautiful.`,
+`[Kevin]-I’m going to look for this truth!`,
+`[Ana]-Don’t you think it’s dangerous to go alone? Wait for me!`,
+`Kevin waits for Ana so they can go together. They feel a tremor from the top of the tower.`,
+`[Kevin]-Something is up there.`,
+`Kevin and Ana go up while the rest of the group stays watching over Emily in her coma.`,
+`Arriving at the top of the tower, he sees portals of different colors. Kevin enters one of them and is then teleported to a battlefield.`,
+`Kevin moves forward and finds a statue of a giant dragon. Suddenly he steps on a button and the statue comes to life and goes after Kevin. He prepares to fight, but realizes he can’t win against the statue; it is too strong and throws Kevin against the wall. He spits blood, and the statue comes to grab Kevin in its hand and traps him. The statue leaves Kevin breathless and kills him.`,
+`Suddenly Kevin is back in the tower.`,
+`[Ana]-What happened?`,
+`[Kevin]-A statue killed me and I came back here.`,
+`Kevin searches the portal more and finds the statue’s name, which is GOV. Kevin thinks the name is ugly, and he enters the portal to fight GOV. He prepares for battle, steps on the button and gets ready to fight.`,
+`GOV charges at Kevin; he dodges and attacks with Hagi. GOV feels pain and comes back to attack Kevin.`,
+`Kevin attacks GOV again, but GOV unleashes a blast of fire on Kevin. He defends himself, but Hagi starts to melt. Kevin throws himself aside with Hagi and attacks GOV, but it feels nothing. He understands that he has to attack GOV’s sensitive part. While he thinks about what to do, GOV charges at him again, grabs him and kills him again.`,
+`Kevin returns to the tower again but doesn’t see Ana. He goes back to the rest of the group and sees humans formed by magic fighting against the group. The group is struggling to defeat the formed humans because they are very strong. Camile soon falls, almost dying. Kevin ran toward her to heal her and succeeds. They manage to kill the humans formed by Ginha.`,
+`[Frank]-Let’s prepare for when more of these come. That way, we’ll be ready.`,
+`They train to prepare for when the formed humans come...`]},
+'cap-8':{t:'Chapter 8 — Laziness',b:[
+`Everyone in the group trains except Kevin, saying`,
+`[Kevin]-I don’t need training, I’m strong enough-, he says mockingly and went to sleep. Sleeping, Kevin hears screams and wakes up to check, until he sees his friends dead, even Ana. He is frightened and goes toward her body and sees that she is dead, and cries holding her body.`,
+`[Kevin]-Noooooo! Why do you abandon me, Ana?-He says this crying and screaming until he sees a figure pass by his side and prepares to fight, when he is hit in the leg, making him fall.`,
+`[???]-Now is your time.`,
+`Someone says this and cuts off Kevin’s head, killing him.`,
+`He goes to an all-black place; he walks a bit more in that place until he finds a light in the shape of a woman.`,
+`[???]-Let’s try again.`,
+`After Kevin hears this, he sees the light approaching and covering him, and he goes back in time to the tower, to the moment when Frank says the group should train. Kevin sees Ana and hugs her, crying, but Ana doesn’t understand anything and asks`,
+`[Ana]-What’s wrong?`,
+`But Kevin doesn’t answer, and Ana hugs him too, saying`,
+`[Ana]-It’s okay.`,
+`And right after, everyone in the group goes to train, even Kevin...`]},
+'cap-9':{t:'Chapter 9 — The Hour',b:[
+`Kevin, training, learns new abilities with Hagi when he hears footsteps coming close to the group`,
+`[Kevin]-Hey everyone! They’re coming!`,
+`Everyone hears and gets ready. A figure passes and cuts off Kevin’s arm, but the arm regenerates. Kevin tests his new ability, which creates a rope and throws it toward the figure and slams it against the wall, killing it. Right after, a spell is cast toward the group, but Frank deflects it and kills more of them. Another figure passes and cuts Kevin’s leg, making him fall, but it regenerates and he casts another new power, which creates hands behind Kevin that grab the figure and throw it at the group, who kill them all.`,
+`The group is tired and wounded after the fight and everyone went to rest. Before that, Ana says to Kevin`,
+`[Ana]-Wow, Kevin! Your power is insane!`,
+`[Kevin]-Thanks, Ana!`,
+`[Ana]-Get ready to face GOV. By the way, what are the names of the new powers?`,
+`[Kevin]-I’ll name them later, but I’ll prepare first.`]},
+'cap-10':{t:'Chapter 10 — Love and Fight',b:[
+`Kevin finishes preparing to fight GOV. He asks Ana to come along, and the two go together. They arrive at the portals, and as Kevin was about to enter the portal, Ana pulls his shirt to tell him something.`,
+`[Ana]-Kevin, I know you want to go to the battle right away, but I need to tell you: I like you. Ever since you saved me when I was at rock bottom, you carried me home, you helped me at school when the bullies came to bother me, you helped me, even knowing it was dangerous, you helped anyway. I like your hair, even though many people think it’s ugly; your face, when you are scared you can tell, because you look like a defenseless child; when you are fighting I admire you and you impress me. And if I could count everything good about you, it would take an eternity! I counted the best ones. So, will you go out with me? Get married, have two beautiful kids.`,
+`[Kevin]-I accept.`,
+`After Ana’s declaration, Kevin goes to the fight without fear, since he was afraid of dying again.`,
+`[Ana]-Go, my prince!`,
+`Kevin enters the portal already prepared.`,
+`GOV appears for the fight, launching a bolt of fire at Kevin, but he dodges and throws the rope, not made of Hagi but of fire, which cuts off an arm and burns GOV. GOV goes toward Kevin, but he dodges again and uses Hagi’s arms to rip off GOV’s arm and leg, leaving it only able to fly. It comes back and goes at Kevin again, but Kevin turns into a puddle of goo and passes under GOV, tricking it. Kevin, controlling Hagi, grabs GOV and traps it. Kevin comes back and says:`,
+`[Kevin]-Now it’s your turn.`,
+`And he beheads GOV.`]},
+'cap-11':{t:'Chapter 11 — Terror',b:[
+`After Kevin defeats GOV, he leaves the battlefield and returns to the tower`,
+`[Ana]-Did you do it?`,
+`[Kevin]-I did!`,
+`Ana is delighted and the portal closes, and she tells him to train for the next portal, and Kevin goes to train.`,
+`In training, Kevin keeps brooding over what happened with Emily, calling himself useless and getting stressed with himself. After training, he goes with Ana to the next portal. When he enters, he sees that the battlefield is a show, where the participant was him, when a clown named FUN appears; everything in this place was fun. FUN grabs Kevin by the leg and says`,
+`[FUN]-HoHoHo! Look what we have here! This human, so fragile and weak! He’s going to be my favorite guinea pig!`,
+`After saying this, Kevin returns to the Tower?`,
+`Kevin doesn’t see Ana. He walks through the tower and sees the group crying over Emily’s death from the bite. Kevin is doubtful, because the counted days hadn’t passed, and everyone blames Kevin for his arrogance.`,
+`[Group]-It was your fault she died! You don’t deserve anything from us! Get out of here!`,
+`Kevin leaves crying, blaming himself again. After that, Kevin is transported to a stage with no clothes in front of everyone, with everyone laughing at him. He cries again and is transported to the bottom of the sea, and sees a shark coming toward him and eating half of his body. Kevin feels everything and screams. He sees the blood flowing and falling on his arm. He returns to the show, waking up frightened, seeing his whole body full of doubts, and sees FUN pick up a chainsaw, cutting off his arms, his legs. Kevin screams, but it’s no use; he dies watching FUN laughing along with the people who were at the show.`]},
+'cap-12':{t:'Chapter 12 — Useless?',b:[
+`After Kevin dies in the show and returns to 
